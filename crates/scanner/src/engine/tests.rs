@@ -167,7 +167,7 @@ fn a_document_is_saved_whole_and_never_over_a_file_unasked() {
 
     let first = fs::read(&written[0]).unwrap();
     let again = rig.save(job(&rig, &cleaned, 1, Format::Pdf)).unwrap();
-    assert_eq!(again, [rig.dir.path().join("to/out (2).pdf")]);
+    assert_eq!(again, [rig.dir.path().join("to/out (1).pdf")]);
     assert_eq!(fs::read(&written[0]).unwrap(), first);
     let pictures = rig.save(job(&rig, &cleaned, 2, Format::Jpeg)).unwrap();
     assert_eq!(
