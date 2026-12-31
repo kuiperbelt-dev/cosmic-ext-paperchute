@@ -175,6 +175,17 @@ impl Page {
         self.hand.or(self.found)
     }
 
+    /// Whether the outline is that of the sheet: as found, or trimmed a little by hand. Corners
+    /// set farther in cut a part out of it.
+    fn whole_sheet(&self) -> bool {
+        let (Some(hand), Some(found)) = (self.hand, self.found) else {
+            return self.hand.is_none();
+        };
+        let (hand, found) = (hand.flat_size(), found.flat_size());
+        let near = |a: u32, b: u32| a.abs_diff(b) as f32 <= b as f32 * TRIMMED;
+        near(hand.0, found.0) && near(hand.1, found.1)
+    }
+
     pub fn shape(&self) -> Shape {
         let outline = self.outline();
         match outline {
@@ -206,10 +217,9 @@ impl Page {
     pub fn edit(&self) -> PageEdit {
         PageEdit {
             shape: self.shape(),
-            // Only the sheet as it was found has a size: corners set by hand stay as set.
             fit: self
                 .fit
-                .filter(|_| self.hand.is_none() && self.crop && self.straighten),
+                .filter(|_| self.whole_sheet() && self.crop && self.straighten),
             turn: self.turn,
             look: self.look(),
             strip: self.strip,
@@ -217,6 +227,10 @@ impl Page {
         }
     }
 }
+
+/// The share of a sheet's width or length that corners set by hand may trim off, and it still
+/// is a sheet of its size.
+const TRIMMED: f32 = 0.03;
 
 /// The upright rectangle around an outline.
 fn bounds(q: Quad) -> Quad {

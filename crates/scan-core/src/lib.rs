@@ -21,6 +21,7 @@ pub mod ocr;
 pub mod pdf;
 pub mod plane;
 pub mod reader;
+mod rim;
 #[cfg(feature = "testpages")]
 pub mod score;
 pub mod sides;

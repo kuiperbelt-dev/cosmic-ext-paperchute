@@ -87,7 +87,7 @@ pub fn free_name(folder: &Path, name: &str, format: Format, pages: usize) -> Str
     if !taken(name) {
         return name.to_owned();
     }
-    (2..)
+    (1..)
         .map(|n| format!("{name} ({n})"))
         .find(|n| !taken(n))
         .expect("some number is free")
@@ -205,8 +205,8 @@ mod tests {
     fn keeping_both_finds_a_number_free_for_every_page() {
         let dir = tempfile::tempdir().unwrap();
         fs::write(dir.path().join("a-2.jpg"), "x").unwrap();
-        fs::write(dir.path().join("a (2)-1.jpg"), "x").unwrap();
-        assert_eq!(free_name(dir.path(), "a", Format::Jpeg, 2), "a (3)");
+        fs::write(dir.path().join("a (1)-1.jpg"), "x").unwrap();
+        assert_eq!(free_name(dir.path(), "a", Format::Jpeg, 2), "a (2)");
         assert_eq!(free_name(dir.path(), "a", Format::Pdf, 2), "a");
     }
 

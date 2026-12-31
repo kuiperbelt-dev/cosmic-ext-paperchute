@@ -112,9 +112,13 @@ Otherwise the picture is never stretched. What is too much comes off both sides 
 then the page keeps its own size. What is missing is filled with the paper's color beside each edge.
 
 A sheet may lie against one side of the scan, or fill it, where an edge cannot be seen; it is sized like any other.
-Corners set by hand are never resized, nor is a picture whose
-resolution is a guess (a file that states none, or a camera's 72). The PDF page of a picture with exactly a size's
+Corners set by hand that trim at most 3 % off the width or length found keep the sheet's size; set farther in, they cut a
+part out, which keeps its own. A picture whose resolution is a guess (a file that states none, or a camera's 72) is never
+resized. The PDF page of a picture with exactly a size's
 pixels has exactly that size in points.
+
+A feeder with a dark inside leaves a dark rim, up to 1 mm on the ES-50, where a side of the sheet is too near the
+picture's edge to be found. The outline of a fed sheet is moved in past it, 3 mm at most (`rim.rs`).
 
 ## Looks (`look.rs`)
 

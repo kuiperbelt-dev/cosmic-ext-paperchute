@@ -224,7 +224,7 @@ fn what_was_done_to_a_page_being_cleaned_stays_done() {
 }
 
 #[test]
-fn only_the_sheet_as_found_is_made_a_common_size() {
+fn only_a_whole_sheet_is_made_a_common_size() {
     let fit = Fit {
         size: Size::Letter,
         width: 2550,
@@ -238,10 +238,15 @@ fn only_the_sheet_as_found_is_made_a_common_size() {
     };
     assert_eq!(found.edit().fit, Some(fit));
     let by_hand = Page {
-        hand: Some(square()),
+        hand: Some(square().scaled(0.98)),
         ..found.clone()
     };
-    assert_eq!(by_hand.edit().fit, None);
+    assert_eq!(by_hand.edit().fit, Some(fit));
+    let part = Page {
+        hand: Some(square().scaled(0.9)),
+        ..found.clone()
+    };
+    assert_eq!(part.edit().fit, None);
     for (crop, straighten) in [(false, true), (true, false)] {
         let page = Page {
             crop,

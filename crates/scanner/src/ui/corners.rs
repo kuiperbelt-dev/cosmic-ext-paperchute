@@ -19,6 +19,9 @@ const AROUND: u32 = 48;
 const TIMES: u32 = 4;
 pub const MAGNIFIER: f32 = (AROUND * TIMES) as f32;
 
+/// What the magnifier shows past the edge of the scan, unlike paper and unlike the dark.
+const BEYOND: [u8; 4] = [128, 128, 128, 255];
+
 pub const HANDLES: usize = 8;
 
 /// Where a handle is, in pixels of the scan.
@@ -240,7 +243,7 @@ pub fn magnified(pixels: &[u8], (w, h): (u32, u32), at: Point, cross: [u8; 3]) -
                 let from = (sy as usize * w as usize + sx as usize) * 4;
                 out.extend_from_slice(&pixels[from..from + 4]);
             } else {
-                out.extend_from_slice(&[0, 0, 0, 0]);
+                out.extend_from_slice(&BEYOND);
             }
         }
     }

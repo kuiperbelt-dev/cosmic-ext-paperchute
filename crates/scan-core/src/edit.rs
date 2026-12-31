@@ -12,7 +12,7 @@ use crate::reader::{Reader, Request};
 use crate::sizing::{self, Fit, Scale, Size};
 use crate::strip::Strip;
 use crate::tint::{self, Tint};
-use crate::{blank, filler, find, known, plane, skew, threads, turned, warp};
+use crate::{blank, filler, find, known, plane, rim, skew, threads, turned, warp};
 
 /// How the sheet is taken out of the scan.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -361,6 +361,12 @@ impl Page {
                 (_, Some(angle)) => Shape::Straightened(angle),
                 _ => Shape::AsScanned,
             };
+        }
+        if self.fed
+            && self.scale.is_none()
+            && let Shape::Corners(quad) = edit.shape
+        {
+            edit.shape = Shape::Corners(rim::without(&self.original, quad, self.dpi));
         }
         drop(scan);
         let flat = flat_sheet(&self.original, &edit);
