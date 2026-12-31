@@ -1,0 +1,111 @@
+<img src="crates/scanner/res/dev.kuiperbelt.Paperchute.svg" alt="" width="96" align="right">
+
+# Paperchute
+
+A document scanner for the COSMIC desktop. It scans from USB and network scanners, or opens pictures and PDF files, straightens and crops the pages, and saves them as a searchable PDF.
+
+[Manual](docs/MANUAL.md) · [kuiperbelt.dev/paperchute](https://kuiperbelt.dev/paperchute/) · [What's new](CHANGELOG.md)
+
+![The window with a scanned document of several pages and the Save button](docs/images/pages.png)
+
+- **Scan** from the glass, the feeder or both sides. With a scanner that takes one sheet at a time, put them in one after another and click **Done**.
+- **Pages:** straightened, cropped and turned the right way up; blank ones are left out. Drag them into order, turn, crop or delete them, with **Undo**. Swap front and back or reverse the order if sheets went in the wrong way around.
+- **Words:** select and copy them on a page, or search all pages.
+- **Save**, under the pages, as a searchable PDF, a PDF, pictures or text only. The file name is suggested from the date and title on the first page.
+
+## Install
+
+Add my package source once, and you get updates with the rest of your system:
+
+```sh
+curl -LO https://apt.kuiperbelt.dev/kuiperbelt-archive.deb
+sudo apt install ./kuiperbelt-archive.deb
+sudo apt update
+sudo apt install cosmic-ext-paperchute
+```
+
+After that all my apps are in COSMIC Store too.
+
+If you'd rather not add it, download the `.deb` from the [releases page](https://github.com/kuiperbelt-dev/cosmic-ext-paperchute/releases), open a terminal in the folder it's in, and run:
+
+```sh
+sudo apt install ./cosmic-ext-paperchute_*_amd64.deb
+```
+
+On Fedora:
+
+```sh
+sudo curl -Lo /etc/yum.repos.d/kuiperbelt.repo \
+  https://dnf.kuiperbelt.dev/kuiperbelt.repo
+sudo dnf install cosmic-ext-paperchute
+```
+
+It's for Pop!_OS, Ubuntu 24.04 or newer, Debian 13, and Fedora 44 and 45, on 64-bit Intel and AMD processors.
+
+## First steps
+
+Turn your scanner on, start Paperchute and choose the scanner. Put the pages in and click **Scan**. When the pages look right, click **Save**.
+
+| Key | Does |
+|---|---|
+| Ctrl+Enter | Scan |
+| Ctrl+O | Add pictures or PDF files |
+| Ctrl+S | Save |
+| Ctrl+F | Search the pages |
+| Delete | Delete the page |
+| Ctrl+K | Crop |
+| Ctrl+Z | Undo |
+
+**View > Keyboard shortcuts** lists the rest.
+
+## Scanners
+
+Scanners are reached through SANE: USB scanners with its drivers, network scanners (eSCL, WSD) with `sane-airscan`. The package brings both. Brother network feeder scanners work without Brother's driver ([how](docs/BROTHER.md)). Where the Avahi service (`avahi-daemon`) runs, Paperchute can tell a network printer with a scanner from a scanner, and find those Brother scanners.
+
+Words are read with Tesseract, in English and in the language of your desktop where its language package is installed, such as `tesseract-ocr-deu`. Other installed languages can be turned on in **Scan settings**. Other text readers can be added ([how](docs/READERS.md)).
+
+## Known limits
+
+- It has been tried with three scanners, two from Epson and one from Brother.
+- With a Brother feeder scanner spoken to directly, a paper jam or an open cover shows as a general error.
+- English only.
+
+## Privacy and files
+
+Paperchute doesn't collect anything. It looks for scanners on your computer and your network, and reads the words on your computer. A text reader you add can send pages away; it is off until you turn it on.
+
+| Where | What |
+|---|---|
+| `~/.local/share/cosmic-ext-paperchute/` | Unsaved pages and the words read on them, not encrypted, and your choices for scanning and saving |
+| The folder you choose | The files you save |
+| The system log | Problems, without names or contents of your pages |
+
+## Build it yourself
+
+You need a current stable [Rust](https://rustup.rs) and these packages:
+
+```sh
+sudo apt install build-essential just pkg-config libxkbcommon-dev libwayland-dev
+git clone https://github.com/kuiperbelt-dev/cosmic-ext-paperchute
+cd cosmic-ext-paperchute
+just build-release
+sudo just install
+```
+
+`tools/build-deb.sh` makes the `.deb`. Run it on Ubuntu 24.04 with Rust installed; it gets the rest with `apt`. A program installed with `just install` also needs `bubblewrap`, `libsane1`, `sane-airscan`, `poppler-utils`, `tesseract-ocr`, `tesseract-ocr-eng` and `tesseract-ocr-osd` to run.
+
+`just test` needs `tesseract`, poppler's tools, the DejaVu Sans font and Docker. It uses made-up pages and never a real scanner.
+
+## Feedback and contributing
+
+My apps don't phone home, so I only know what you tell me. What broke, what's missing, what gets on your nerves? [Send feedback](https://kuiperbelt.dev/feedback/) or open an [issue](https://github.com/kuiperbelt-dev/cosmic-ext-paperchute/issues). Tell me if you like something, too.
+
+If you like to tinker, it's all here. Take Paperchute apart, build your own version, send me a pull request.
+
+## License
+
+[GPL-3.0-only](LICENSE). [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md) lists everything built into it.
+
+COSMIC is a trademark of System76, Inc. Paperchute is an independent project and is not affiliated with or endorsed by System76.
+
+This project was written with substantial help from AI coding tools, and reviewed and tested by a human.

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component type="desktop-application">
+  <id>dev.kuiperbelt.Paperchute</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+
+  <name>Paperchute</name>
+  <summary>Document scanner that makes searchable PDFs</summary>
+
+  <developer id="io.github.prestonbrown">
+    <name>Preston Brown</name>
+  </developer>
+
+  <description>
+    <p>
+      A document scanner for the COSMIC desktop. It scans from USB and network scanners, or opens pictures
+      and PDF files, straightens and crops the pages, and saves them as a searchable PDF.
+    </p>
+    <ul>
+      <li>Scan from the glass, the feeder or both sides</li>
+      <li>Blank pages are left out, and pages are turned the right way up</li>
+      <li>Four looks: original, clean, grayscale, black and white</li>
+      <li>Reorder, turn, crop and delete pages, with Undo</li>
+      <li>Select, copy and search the words on the pages</li>
+      <li>Save a searchable PDF, a PDF, pictures or text only</li>
+    </ul>
+  </description>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>A document before saving</caption>
+      <image>https://raw.githubusercontent.com/kuiperbelt-dev/cosmic-ext-paperchute/main/docs/images/pages.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Ready to scan</caption>
+      <image>https://raw.githubusercontent.com/kuiperbelt-dev/cosmic-ext-paperchute/main/docs/images/scan.png</image>
+    </screenshot>
+  </screenshots>
+
+  <launchable type="desktop-id">dev.kuiperbelt.Paperchute.desktop</launchable>
+
+  <url type="homepage">https://github.com/kuiperbelt-dev/cosmic-ext-paperchute</url>
+  <url type="bugtracker">https://github.com/kuiperbelt-dev/cosmic-ext-paperchute/issues</url>
+
+  <content_rating type="oars-1.1"/>
+
+  <requires>
+    <display_length compare="ge">420</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+
+  <provides>
+    <binary>cosmic-ext-paperchute</binary>
+  </provides>
+
+  <releases>
+    <release version="0.1.0" date="2026-12-31" type="development">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

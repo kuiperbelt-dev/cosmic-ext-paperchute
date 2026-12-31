@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Paperchute
+GenericName=Document scanner
+Comment=Document scanner that makes searchable PDFs
+Keywords=scan;scanner;scanning;OCR;PDF;document;
+Exec=cosmic-ext-paperchute %F
+Icon=dev.kuiperbelt.Paperchute
+Terminal=false
+Categories=COSMIC;Graphics;Scanning;
+MimeType=image/jpeg;image/png;image/tiff;image/webp;application/pdf;
+StartupNotify=true
+StartupWMClass=dev.kuiperbelt.Paperchute

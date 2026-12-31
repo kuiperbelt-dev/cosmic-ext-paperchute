@@ -1,0 +1,34 @@
+.TH COSMIC-EXT-PAPERCHUTE 1 "December 2026" "cosmic-ext-paperchute 0.1.0" "User Commands"
+.SH NAME
+cosmic-ext-paperchute \- document scanner that makes searchable PDFs
+.SH SYNOPSIS
+.B cosmic-ext-paperchute
+.RI [ FILE ...]
+.SH DESCRIPTION
+Scans pages from USB and network scanners through SANE, and opens pictures (JPEG, PNG, TIFF, WebP) and PDF
+files as pages. Pages can be straightened, cropped, turned,
+reordered and deleted, and saved as a searchable PDF, a PDF or pictures. Save writes a file of the name and
+folder shown beside it, and never replaces one; the next pages scanned or added then start a new document. A second
+start adds its
+files to the open window.
+.SH OPTIONS
+.TP
+.BR \-V ", " \-\-version
+Print the version and exit.
+.TP
+.BR \-h ", " \-\-help
+Print the usage and exit.
+.SH ENVIRONMENT
+.TP
+.B KUIPERBELT_LOG
+Problems are written to the system log. Set to debug to also log times, sizes and SANE status codes
+while talking to scanners, or to stderr to print all of it instead.
+.SH FILES
+.TP
+.I ~/.local/share/cosmic-ext-paperchute/
+Unsaved pages, the folder last saved to, and the choices made for each scanner, for documents and for photos.
+.SH SEE ALSO
+.BR scanimage (1),
+.BR sane\-airscan (5),
+.BR tesseract (1),
+.BR pdftoppm (1)

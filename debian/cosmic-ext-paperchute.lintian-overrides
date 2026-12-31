@@ -1,0 +1,2 @@
+# The desktop finds its own apps by the COSMIC category, which is not in the menu specification.
+cosmic-ext-paperchute: desktop-entry-invalid-category COSMIC [usr/share/applications/dev.kuiperbelt.Paperchute.desktop]

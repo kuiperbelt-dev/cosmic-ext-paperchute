@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+
+# libsane's rules give the logged-in user access to a USB scanner when it is plugged in. One that was plugged in
+# before those rules were installed gets it here. The hardware list is otherwise read in only at the end of the whole
+# install, by udev's own trigger, and a running udev looks for new rules only every few seconds.
+if [ "$1" = configure ] && [ -d /run/udev ] && command -v udevadm >/dev/null; then
+    systemd-hwdb --usr update 2>/dev/null || true
+    udevadm control --reload || true
+    udevadm trigger --action=change --subsystem-match=usb --property-match=DEVTYPE=usb_device || true
+fi
+
+#DEBHELPER#

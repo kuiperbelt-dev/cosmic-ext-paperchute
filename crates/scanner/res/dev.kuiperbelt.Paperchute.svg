@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2703c"/><stop offset="1" stop-color="#622a17"/></linearGradient>
+    <radialGradient id="glow" cx="64" cy="56" r="56" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd9a3" stop-opacity=".3"/><stop offset="1" stop-color="#ffd9a3" stop-opacity="0"/></radialGradient>
+    <clipPath id="clip"><rect x="6" y="6" width="116" height="116" rx="28"/></clipPath>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#tile)"/>
+  <g clip-path="url(#clip)">
+    <rect x="6" y="6" width="116" height="116" fill="url(#glow)"/>
+    <ellipse cx="64" cy="64" rx="66" ry="25" transform="rotate(-24 64 64)" fill="none" stroke="#f4f7fd" stroke-opacity=".3" stroke-width="2.5"/>
+  </g>
+  <circle cx="101.5" cy="28.8" r="5.5" fill="#ffd9a3"/>
+  <rect x="36" y="22" width="56" height="84" rx="8" fill="#f4f7fd" stroke="#16213f" stroke-width="5"/>
+  <path d="M48 40H70" stroke="#16213f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M48 53H80M48 81H80M48 92H68" stroke="#c3cee6" stroke-width="5" stroke-linecap="round"/>
+  <rect x="20" y="61" width="88" height="12" rx="6" fill="#ffd9a3" stroke="#16213f" stroke-width="4"/>
+</svg>

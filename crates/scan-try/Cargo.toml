@@ -1,0 +1,12 @@
+[package]
+name = "scan-try"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Tries scan-core on picture files and made-up pages"
+
+[dependencies]
+scan-core = { path = "../scan-core", features = ["testpages"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+rayon = "1"
+scan-device = { path = "../scan-device" }

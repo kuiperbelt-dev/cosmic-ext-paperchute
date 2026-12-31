@@ -1,0 +1,33 @@
+[package]
+name = "scan-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Cleans up scanned pages and writes them as searchable PDF"
+
+[features]
+# The made-up pages that tests and scan-try measure against.
+testpages = ["dep:ab_glyph"]
+# Lets outlines and looks be written to a file.
+serde = ["scan-paper/serde"]
+
+[dependencies]
+scan-paper = { path = "../scan-paper" }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+rayon = "1"
+# Lowering the priority of the worker threads, and stopping the programs started.
+rustix = { version = "1", features = ["process"] }
+fast_image_resize = { version = "6", features = ["rayon"] }
+jpeg-encoder = { version = "0.7", features = ["simd"] }
+png = "0.18"
+fax = "0.3"
+pdf-writer = "0.16"
+miniz_oxide = "0.9"
+ab_glyph = { version = "0.2", optional = true }
+# What text readers are asked and answer.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+
+[dev-dependencies]
+scan-core = { path = ".", features = ["testpages"] }

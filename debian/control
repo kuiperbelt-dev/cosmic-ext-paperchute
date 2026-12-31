@@ -1,0 +1,27 @@
+Source: cosmic-ext-paperchute
+Section: graphics
+Priority: optional
+Maintainer: Preston Brown <7024735+prestonbrown@users.noreply.github.com>
+Build-Depends:
+    debhelper-compat (=13),
+    just (>= 1.13),
+    libwayland-dev,
+    libxkbcommon-dev,
+    pkg-config,
+    rust-all,
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: cosmic-ext-paperchute
+Replaces: cosmic-ext-papergone, cosmic-ext-scanner
+Breaks: cosmic-ext-papergone, cosmic-ext-scanner
+Conflicts: cosmic-ext-papergone, cosmic-ext-scanner
+Architecture: amd64 arm64
+Depends: ${misc:Depends}, ${shlibs:Depends}, bubblewrap, libsane1, libwayland-client0, libxkbcommon0, poppler-utils,
+ sane-airscan,
+ tesseract-ocr, tesseract-ocr-eng, tesseract-ocr-osd
+Recommends: avahi-daemon, poppler-data, xdg-desktop-portal, xdg-utils
+Description: Document scanner that makes searchable PDFs
+ A document scanner for the COSMIC(TM) desktop. It scans from USB and network
+ scanners, or opens pictures and PDF files, straightens and crops the pages, and
+ saves them as a searchable PDF.

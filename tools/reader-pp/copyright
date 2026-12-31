@@ -1,0 +1,25 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: cosmic-ext-paperchute-reader-pp
+
+Files: usr/lib/cosmic-ext-paperchute-reader-pp/ppocr
+Copyright: 2026 Preston Brown <7024735+prestonbrown@users.noreply.github.com>
+License: GPL-3
+ On Debian systems, the full text of the GNU General Public License version 3
+ can be found in /usr/share/common-licenses/GPL-3.
+
+Files: usr/lib/cosmic-ext-paperchute-reader-pp/det.onnx
+ usr/lib/cosmic-ext-paperchute-reader-pp/rec.onnx
+ usr/lib/cosmic-ext-paperchute-reader-pp/dict.txt
+Copyright: PaddlePaddle authors
+License: Apache-2.0
+Comment: PP-OCRv6_small_det_onnx and PP-OCRv6_small_rec_onnx from
+ https://huggingface.co/PaddlePaddle, unchanged; dict.txt is the recognition
+ model's character list. The license text is in LICENSE.Apache-2.0 beside this file.
+
+Files: usr/lib/cosmic-ext-paperchute-reader-pp/libonnxruntime.so.1
+Copyright: Microsoft Corporation
+License: Expat
+Comment: ONNX Runtime 1.32.0 from
+ https://github.com/microsoft/onnxruntime/releases, unchanged. The license is in
+ onnxruntime-LICENSE, the notices of what it contains in
+ onnxruntime-ThirdPartyNotices.txt, beside this file.

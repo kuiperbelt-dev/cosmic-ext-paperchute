@@ -1,0 +1,21 @@
+[workspace]
+resolver = "3"
+members = ["crates/scan-core", "crates/scan-device", "crates/scan-paper", "crates/scan-try", "crates/scanner"]
+
+[workspace.dependencies]
+cosmic-ext-log = { path = "vendor/cosmic-ext-parts/log" }
+cosmic-ext-new-id = { path = "vendor/cosmic-ext-parts/new-id" }
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+
+[profile.release]
+debug = 1
+
+# The pixel loops are too slow to test unoptimized.
+[profile.dev.package."*"]
+opt-level = 3
+[profile.dev.package.scan-core]
+opt-level = 2

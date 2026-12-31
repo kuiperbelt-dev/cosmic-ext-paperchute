@@ -1,0 +1,38 @@
+[package]
+name = "cosmic-ext-paperchute"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Document scanner that makes searchable PDFs"
+
+[dependencies]
+scan-core = { path = "../scan-core", features = ["serde"] }
+scan-device = { path = "../scan-device" }
+cosmic-ext-log.workspace = true
+cosmic-ext-new-id.workspace = true
+# The region's paper (vendor/README.md).
+cosmic-ext-devices = { path = "../../vendor/cosmic-ext-devices" }
+# Menus, drawer and empty page, the same in every one of the apps (vendor/README.md).
+cosmic-ext-parts = { path = "../../vendor/cosmic-ext-parts", features = ["a11y"] }
+# Already there through libcosmic.
+tokio = { version = "1", default-features = false, features = ["time"] }
+# Software renderer only: the GPU renderer starts later and uses more memory.
+libcosmic = { git = "https://github.com/pop-os/libcosmic.git", default-features = false, features = ["about", "a11y", "winit", "wayland", "tokio", "multi-window", "single-instance", "xdg-portal"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "tiff", "webp"] }
+# The resolution of a TIFF and whether it has more pages.
+tiff = "0.11"
+# The resolution of a PNG.
+png = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+# Low priority for the reading threads, renaming without replacing, free space, ending a sandbox.
+rustix = { version = "1", features = ["fs", "process"] }
+i18n-embed = { version = "0.16", features = ["fluent-system", "desktop-requester"] }
+i18n-embed-fl = "0.10"
+rust-embed = "8"
+
+[dev-dependencies]
+scan-device = { path = "../scan-device", features = ["fake"] }
+scan-core = { path = "../scan-core", features = ["testpages"] }
+tempfile = "3"

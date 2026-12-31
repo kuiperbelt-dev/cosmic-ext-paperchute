@@ -1,0 +1,34 @@
+[package]
+name = "scan-device"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Talks to scanners through SANE, in a process of its own"
+
+[features]
+# A made-up scanner that tests and window checks use in place of the helper.
+fake = []
+
+[dependencies]
+scan-paper = { path = "../scan-paper" }
+cosmic-ext-log.workspace = true
+# Asking Avahi, the same as in Print Queue (vendor/README.md).
+cosmic-ext-devices = { path = "../../vendor/cosmic-ext-devices" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# libsane is loaded while running, so that a machine without it can still start.
+libloading = "0.8"
+# Keeping what a driver prints out of the protocol, asking whether a device may be opened,
+# and hearing of devices plugged in.
+rustix = { version = "1", features = ["fs", "net", "stdio"] }
+jpeg-encoder = { version = "0.7", features = ["simd"] }
+png = "0.18"
+
+[dev-dependencies]
+scan-device = { path = ".", features = ["fake"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+tempfile = "3"
+
+[[example]]
+name = "fake-scanner"
+required-features = ["fake"]
