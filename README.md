@@ -66,7 +66,7 @@ Words are read with Tesseract, in English and in the language of your desktop wh
 
 ## Known limits
 
-- It has been tried with three scanners, two from Epson and one from Brother.
+- It has been tried with scanners from Epson and Brother only.
 - With a Brother feeder scanner spoken to directly, a paper jam or an open cover shows as a general error.
 - English only.
 
