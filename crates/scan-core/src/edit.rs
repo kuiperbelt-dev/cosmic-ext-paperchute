@@ -105,6 +105,8 @@ pub struct Page {
     fed: bool,
     /// The scale of a scanner that measures wrong and may leave a dead strip.
     scale: Option<Scale>,
+    /// The scale of a feeder that only makes sheets short.
+    short: Option<Scale>,
     /// The cast this scanner's tinted sides had before.
     learned: Tint,
     edit: PageEdit,
@@ -194,6 +196,7 @@ impl Page {
             guessed: false,
             fed: false,
             scale: None,
+            short: None,
             learned: Tint::default(),
             edit: PageEdit::default(),
             history: Vec::new(),
@@ -214,6 +217,12 @@ impl Page {
     /// The scan is from a scanner of this scale, which may also leave a dead strip.
     pub fn scanner(&mut self, scale: Scale) {
         self.scale = Some(scale);
+    }
+
+    /// The scan is from a feeder of this scale, which is otherwise like any other.
+    pub fn fed_short(&mut self, scale: Scale) {
+        self.fed = true;
+        self.short = Some(scale);
     }
 
     /// The cast to take off a side whose surroundings show one.
@@ -326,7 +335,7 @@ impl Page {
             .map(|f| f.corners);
         let sheet = found.filter(|f| f.confidence >= find::SURE);
         let by_length = (self.fed && sheet.is_none() && self.scale.is_none())
-            .then(|| sizing::fit_length(&scan, self.dpi))
+            .then(|| sizing::fit_length(&scan, self.dpi, self.short))
             .flatten();
         let mut straight_known = true;
         if let Some(found) = sheet {
@@ -374,7 +383,10 @@ impl Page {
                         None
                     }
                     Some(scale) => sizing::fit_scaled(measured, self.dpi, scale),
-                    None => sizing::fit(measured, self.dpi),
+                    None => self
+                        .short
+                        .and_then(|scale| sizing::fit_scaled(measured, self.dpi, scale))
+                        .or_else(|| sizing::fit(measured, self.dpi)),
                 }
             })
             .filter(|&fit| fit.resample || !sizing::cuts_ink(&flat, fit, self.dpi))

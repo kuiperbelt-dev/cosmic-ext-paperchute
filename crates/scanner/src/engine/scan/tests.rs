@@ -279,6 +279,7 @@ fn a_scan_not_cleaned_before_the_end_is_cleaned_at_the_next_start() {
         dpi,
         fed: true,
         brother: false,
+        short: false,
     }]);
     let again = loop {
         if let Event::Cleaned(_, c) = rig.events.recv_timeout(Duration::from_secs(60)).unwrap() {

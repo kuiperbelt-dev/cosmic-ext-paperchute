@@ -104,6 +104,10 @@ that. A wider allowance takes a 127 x 175 mm sheet for a 5x7 photo.
 A scanner known to measure wrong (`BROTHER.md`) has a scale range for each direction. There both sides must fall in
 a size's range, only one size may, and the picture is resampled to it.
 
+The Epson ES-50 makes a sheet about 3 % short: an A4 sheet, checked with a tape measure, came out 210 x 287 and
+210 x 289 mm. It has such a range too, also for a sheet whose sides do not show. A sheet that fits none of its ranges is
+measured as from any other scanner. Other small Epsons may do the same; none has been measured.
+
 Otherwise the picture is never stretched. What is too much comes off both sides evenly, unless something is printed there:
 then the page keeps its own size. What is missing is filled with the paper's color beside each edge.
 

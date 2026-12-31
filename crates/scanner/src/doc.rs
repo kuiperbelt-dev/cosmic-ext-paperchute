@@ -93,6 +93,9 @@ pub struct Page {
     /// strip (`docs/BROTHER.md`).
     #[serde(default)]
     pub brother: bool,
+    /// Scanned by an ES-50, which makes sheets short.
+    #[serde(default)]
+    pub short: bool,
     /// Columns of the scan the scanner left black.
     #[serde(default)]
     pub strip: Strip,
@@ -158,6 +161,7 @@ impl Page {
             sheet: None,
             glass: false,
             brother: false,
+            short: false,
             strip: Strip::default(),
             surround: None,
             tint: Tint::default(),

@@ -203,7 +203,7 @@ fn a_fed_sheet_whose_sides_do_not_show_gets_its_size_by_its_length() {
                 Rgb([246; 3])
             }
         };
-        fit_length(&RgbImage::from_fn(850, height, color), 100).map(|(f, at)| (f.size, at))
+        fit_length(&RgbImage::from_fn(850, height, color), 100, None).map(|(f, at)| (f.size, at))
     };
     assert_eq!(sheet(1157, 5), Some((Size::A4, 23)));
     assert_eq!(sheet(1088, 0).map(|s| s.0), Some(Size::Letter));

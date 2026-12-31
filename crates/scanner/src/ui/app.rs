@@ -539,6 +539,7 @@ impl Application for App {
                 dpi: p.dpi,
                 fed: !p.glass,
                 brother: p.brother,
+                short: p.short,
             })
             .collect();
         unclean.iter().for_each(|p| app.room.kept(p.id));

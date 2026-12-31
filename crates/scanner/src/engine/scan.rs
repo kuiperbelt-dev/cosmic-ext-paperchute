@@ -364,6 +364,7 @@ fn pass(
     let mut started = Instant::now();
     let sides = sides(asked.source);
     let brother = search::backend(&job.device.name) == scan_device::brother::BACKEND;
+    let short = job.device.model.contains("ES-50");
     let end = loop {
         let update = match client.update() {
             Ok(update) => update,
@@ -448,6 +449,7 @@ fn pass(
                             black_white: job.black_white,
                             glass: asked.source == scan_device::Source::Glass,
                             brother,
+                            short,
                         });
                         let _ = jobs.send(Job {
                             id,
@@ -455,6 +457,7 @@ fn pass(
                             source: Source::Kept { file, dpi },
                             fed: asked.source != scan_device::Source::Glass,
                             brother,
+                            short,
                             last: false,
                         });
                         // The rest of a stack stays in the feeder.

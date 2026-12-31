@@ -34,6 +34,13 @@ impl Scale {
         across: (0.985, 1.005),
         along: (0.94, 1.0),
     };
+
+    /// Epson's ES-50, a feeder for single sheets. An A4 sheet measures 0.999 of its width, and
+    /// 0.968 and 0.972 of its length.
+    pub const ES_50: Scale = Scale {
+        across: (0.985, 1.005),
+        along: (0.955, 1.0),
+    };
 }
 
 /// The size a sheet of these sides, as measured by a scanner of this scale, can only be. Both
@@ -113,21 +120,23 @@ const DRAWN_IN: f32 = 4.0;
 
 /// The size of a sheet that a feeder read to its end and whose sides do not show, white on
 /// white: its length can be that of one size only. Also how far from the left the sheet lies:
-/// against the side, or in the middle, that leaves out what looks least like its paper.
-pub fn fit_length(image: &RgbImage, dpi: u32) -> Option<(Fit, u32)> {
+/// against the side, or in the middle, that leaves out what looks least like its paper. With a
+/// `scale`, the length is what that scanner makes of it.
+pub fn fit_length(image: &RgbImage, dpi: u32, scale: Option<Scale>) -> Option<(Fit, u32)> {
     let (width, height) = image.dimensions();
     let mm = |v: u32| v as f32 * MM_PER_INCH / dpi.max(1) as f32;
     let (across, along) = (mm(width), mm(height));
     let size = WIDE.into_iter().find(|size| {
         let (w, h) = size.millimeters();
-        w <= across + 1.0 && w >= across * NARROWEST && (-1.0..=DRAWN_IN).contains(&(h - along))
+        let short = scale.map_or(DRAWN_IN, |s| h * (1.0 - s.along.0));
+        w <= across + 1.0 && w >= across * NARROWEST && (-1.0..=short).contains(&(h - along))
     })?;
     let (w, h) = size.millimeters();
     let fit = Fit {
         size,
         width: pixels(w, dpi),
         height: pixels(h, dpi),
-        resample: false,
+        resample: scale.is_some(),
     };
     let spare = width.saturating_sub(fit.width);
     let paper = paper_value(image.pixels().step_by(7).map(luma).collect());

@@ -184,6 +184,7 @@ impl App {
                 black_white,
                 glass,
                 brother,
+                short,
             } => {
                 self.room.kept(id);
                 if self.scanning.dropped() {
@@ -210,6 +211,7 @@ impl App {
                     sheet,
                     glass,
                     brother,
+                    short,
                     ..Page::waiting(id)
                 };
                 self.held_preview = preview.map(|p| (id, p));

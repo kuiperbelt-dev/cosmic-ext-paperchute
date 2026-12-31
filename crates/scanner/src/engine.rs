@@ -236,6 +236,8 @@ pub enum Event {
         glass: bool,
         /// From a Brother spoken to directly.
         brother: bool,
+        /// From an ES-50.
+        short: bool,
     },
     /// A sheet is going through.
     SheetStarted,
@@ -296,6 +298,8 @@ struct Job {
     /// Read by a feeder.
     fed: bool,
     brother: bool,
+    /// Read by an ES-50, which makes sheets short.
+    short: bool,
     /// The last of the files added, a picture: the window shows what is done to it.
     last: bool,
 }
@@ -307,6 +311,7 @@ pub struct Unclean {
     pub dpi: u32,
     pub fed: bool,
     pub brother: bool,
+    pub short: bool,
 }
 
 /// One page to save.
@@ -474,6 +479,7 @@ fn expand(shared: &Shared, paths: Vec<PathBuf>, held: usize) -> Vec<Job> {
                 source,
                 fed: false,
                 brother: false,
+                short: false,
                 last: false,
             });
         };
@@ -567,6 +573,9 @@ fn clean(shared: &Shared, job: &Job, show: &Sender<ShowMessage>) -> Result<(), T
     }
     if job.fed {
         scan.fed();
+    }
+    if job.short {
+        scan.fed_short(Scale::ES_50);
     }
     if job.brother {
         scan.scanner(Scale::BROTHER);
@@ -1072,6 +1081,7 @@ impl Engine {
             dpi,
             fed,
             brother,
+            short,
         } in pages
         {
             let _ = self.jobs.send(Job {
@@ -1080,6 +1090,7 @@ impl Engine {
                 source: Source::Kept { file, dpi },
                 fed,
                 brother,
+                short,
                 last: false,
             });
         }
