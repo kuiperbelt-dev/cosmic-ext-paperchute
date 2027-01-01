@@ -245,6 +245,7 @@ trouble-limit = The space for unsaved pages is full. Save or start over first.
 trouble-limit-again = The space for unsaved pages is full, so this page cannot be scanned again.
 trouble-disk = The disk is nearly full
 trouble-write = The pages could not be kept on disk
+trouble-drop = Only pictures and PDF files can be dropped here
 
 save-title = Save
 save-searchable = PDF with searchable text

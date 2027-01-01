@@ -1,3 +1,10 @@
+cosmic-ext-paperchute (0.2.0) unstable; urgency=medium
+
+  * Drag a picture from a web browser onto the window to add it. Files
+    also drop on an open side panel.
+
+ -- Preston Brown <7024735+prestonbrown@users.noreply.github.com>  Fri, 01 Jan 2027 00:07:45 -0500
+
 cosmic-ext-paperchute (0.1.0) unstable; urgency=medium
 
   * First release.

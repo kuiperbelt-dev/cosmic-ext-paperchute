@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 (2027-01-01)
+
+- Drag a picture from a web browser onto the window to add it. Files also drop on an open side panel.
+
 ## 0.1.0 (2026-12-31)
 
 First release of Paperchute, a document scanner for the COSMIC desktop.

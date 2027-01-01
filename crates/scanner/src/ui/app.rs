@@ -20,6 +20,7 @@ use cosmic::widget::menu::{self, KeyBind};
 use cosmic::widget::segmented_button::{self, SingleSelectModel};
 use cosmic::{Application, ApplicationExt, Element, widget};
 use cosmic_ext_parts::drawer as parts_drawer;
+use cosmic_ext_parts::dropped::{self, Dropped};
 use cosmic_ext_parts::feedback::feedback_link;
 use cosmic_ext_parts::menus::Menus;
 use scan_core::geom::Quad;
@@ -137,6 +138,8 @@ pub enum Message {
     Pressed,
     Modifiers(Modifiers),
     Chosen(Vec<PathBuf>),
+    /// What was let go over the window; `None` when nothing of it can be used.
+    Dropped(Option<Dropped>),
     CellPress(PageId),
     /// The button went up on a page without having dragged it.
     CellRelease(PageId),
@@ -252,6 +255,8 @@ pub struct Note {
 
 pub struct App {
     pub(super) core: Core,
+    /// Where a dropped picture that came without a file is written.
+    dropped: PathBuf,
     pub(super) engine: Engine,
     pub(super) doc: Document,
     pub(super) pictures: HashMap<(PageId, Size), Picture>,
@@ -461,6 +466,7 @@ impl Application for App {
         saving.restore(&kept_saving, !doc.pages().is_empty());
         let mut app = App {
             core,
+            dropped: crate::store::dropped(&flags.folder),
             engine,
             kept: (doc.pages().to_vec(), doc.saved),
             doc,
@@ -742,18 +748,22 @@ impl Application for App {
     }
 
     fn view(&self) -> Element<'_, Message> {
-        // Files are only ever copied: a file manager told "move" removes the originals.
-        let dropped = widget::dnd_destination(view::content(self), vec!["text/uri-list".into()])
-            .action(DndAction::Copy)
-            .preferred_action(DndAction::Copy)
-            .on_finish(|_, data, _, _, _| Message::Chosen(crate::input::paths_of_uri_list(&data)));
         // Beside the page in a wide window; a narrow one has no room for both.
         let place = if self.narrow() {
             parts_drawer::place(self.width, self.width)
         } else {
             parts_drawer::Place::Beside(DRAWER)
         };
-        let window = parts_drawer::with(dropped, self.pane(), place);
+        let window = parts_drawer::with(view::content(self), self.pane(), place);
+        // Text is taken only to say that it cannot be added.
+        let mut formats = dropped::formats();
+        formats.push(dropped::TEXT.into());
+        // Around the drawer too. Files are only ever copied: a file manager told "move" removes
+        // the originals.
+        let window = widget::dnd_destination(window, formats)
+            .action(DndAction::Copy)
+            .preferred_action(DndAction::Copy)
+            .on_finish(|mime, data, _, _, _| Message::Dropped(dropped::read(&mime, data)));
         // A layer the size of the window: one of no size would be left out of the stack.
         let ears = canvas(super::ears::Ears)
             .width(Length::Fill)
@@ -798,6 +808,28 @@ impl App {
                 Message::Link(url.to_string())
             })),
         })
+    }
+
+    /// A picture or PDF that came without a file is written down first, then opened like a
+    /// chosen one.
+    pub(super) fn take_drop(&mut self, dropped: Option<Dropped>) {
+        match dropped {
+            Some(Dropped::Files(files)) => self.open(files),
+            Some(Dropped::File { stem, ext, bytes }) => {
+                match dropped::save(&self.dropped, stem.as_deref(), ext, &bytes) {
+                    Ok(file) => self.open(vec![file]),
+                    Err(e) => {
+                        error!(
+                            "page-not-added",
+                            "A dropped file could not be kept: {}",
+                            e.kind()
+                        );
+                        self.say(fl!("trouble-write"), Vec::new());
+                    }
+                }
+            }
+            Some(Dropped::Text(_)) | None => self.say(fl!("trouble-drop"), Vec::new()),
+        }
     }
 
     pub(super) fn open(&mut self, files: Vec<PathBuf>) {

@@ -565,6 +565,7 @@ impl App {
             }
             Message::Modifiers(modifiers) => self.modifiers = modifiers,
             Message::Chosen(files) => self.open(files),
+            Message::Dropped(dropped) => self.take_drop(dropped),
             Message::CellPress(id) => {
                 self.click(id);
                 self.clicked = true;

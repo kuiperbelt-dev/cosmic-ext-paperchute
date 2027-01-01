@@ -3,8 +3,6 @@
 //! pages are drawn by poppler in the sandbox.
 
 use std::io::Cursor;
-use std::os::unix::ffi::OsStringExt;
-use std::path::PathBuf;
 
 use image::{DynamicImage, ImageDecoder, ImageReader, RgbImage};
 
@@ -117,35 +115,6 @@ pub fn ends_early(bytes: &[u8]) -> bool {
         }
     }
     at + 2 > bytes.len()
-}
-
-/// The files of this computer that a dropped `text/uri-list` names.
-pub fn paths_of_uri_list(data: &[u8]) -> Vec<PathBuf> {
-    data.split(|&b| b == b'\n')
-        .filter_map(|line| line.trim_ascii().strip_prefix(b"file://"))
-        .map(|p| p.strip_prefix(b"localhost").unwrap_or(p))
-        .filter(|p| p.starts_with(b"/"))
-        .map(|p| PathBuf::from(std::ffi::OsString::from_vec(percent_decode(p))))
-        .collect()
-}
-
-fn percent_decode(text: &[u8]) -> Vec<u8> {
-    let hex = |at: usize| text.get(at).and_then(|&c| (c as char).to_digit(16));
-    let mut out = Vec::with_capacity(text.len());
-    let mut i = 0;
-    while i < text.len() {
-        match (text[i], hex(i + 1), hex(i + 2)) {
-            (b'%', Some(high), Some(low)) => {
-                out.push((high * 16 + low) as u8);
-                i += 3;
-            }
-            (c, ..) => {
-                out.push(c);
-                i += 1;
-            }
-        }
-    }
-    out
 }
 
 /// Dots per inch from dots per unit, `inches` long.
@@ -330,16 +299,6 @@ mod tests {
         let mut with_small = vec![0xff, 0xd8, 0xff, 0xe1, 0x00, 0x04, 0xff, 0xd9];
         with_small.extend_from_slice(&whole[2..whole.len() / 2]);
         assert!(ends_early(&with_small));
-    }
-
-    #[test]
-    fn a_dropped_list_names_the_files_of_this_computer() {
-        let data = b"# comment\r\nfile:///home/a/My%20page.png\r\nhttps://example.org/x.png\r\n\
-                     file://localhost/tmp/b%.jpg\r\nfile://elsewhere/c.png\r\n";
-        assert_eq!(
-            paths_of_uri_list(data),
-            ["/home/a/My page.png", "/tmp/b%.jpg"].map(PathBuf::from)
-        );
     }
 
     #[test]

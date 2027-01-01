@@ -57,6 +57,13 @@
   </provides>
 
   <releases>
+    <release version="0.2.0" date="2027-01-01">
+      <description>
+        <ul>
+          <li>Drag a picture from a web browser onto the window to add it. Files also drop on an open side panel</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-31" type="development">
       <description>
         <p>First release.</p>

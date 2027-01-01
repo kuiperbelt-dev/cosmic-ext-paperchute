@@ -88,6 +88,11 @@ fn plain(name: &str) -> bool {
         && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '.')
 }
 
+/// Files for drops that brought only their contents.
+pub fn dropped(dir: &Path) -> PathBuf {
+    dir.join("dropped")
+}
+
 fn write_new(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let mut file = OpenOptions::new()
         .write(true)
@@ -107,6 +112,9 @@ impl Store {
         let _ = fs::remove_dir_all(incoming(&dir));
         folders.create(incoming(&dir))?;
         folders.create(texts(&dir))?;
+        // A page taken from one of these has its own copy among the scans.
+        let _ = fs::remove_dir_all(dropped(&dir));
+        folders.create(dropped(&dir))?;
         Ok(Store { dir, limits })
     }
 

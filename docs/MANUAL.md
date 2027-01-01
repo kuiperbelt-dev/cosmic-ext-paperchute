@@ -37,8 +37,23 @@ A document scanner: pages from a scanner, pictures or PDF files become a searcha
 
 ## Adding pictures and PDF files
 
-- **File > Add pictures or PDF…**, or drop files on the window.
+- **File > Add pictures or PDF…**, or drop files on the window ([Dragging things in](#dragging-things-in)).
 - JPEG, PNG, TIFF, WebP and PDF. Of a TIFF with several pages only the first is added.
+
+## Dragging things in
+
+Drop it anywhere on the window to add it as pages.
+
+| From | What you get |
+|---|---|
+| A web page in Brave | The picture as the page shows it |
+| A web page in Firefox | The picture, encoded again by Firefox |
+| Your file manager | The picture or PDF files |
+
+- Chrome, Chromium and Edge work like Brave inside, so they should do the same. They have not been tried.
+- A website may show a smaller copy than the original. For the full size, download the picture and drag in the file.
+- Paperchute takes a copy and fetches nothing: a link is not added.
+- The file name field takes text only. Let go of a picture elsewhere.
 
 ## Pages
 

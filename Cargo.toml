@@ -7,9 +7,13 @@ cosmic-ext-log = { path = "vendor/cosmic-ext-parts/log" }
 cosmic-ext-new-id = { path = "vendor/cosmic-ext-parts/new-id" }
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "GPL-3.0-only"
+
+# A drop target takes a picture dragged from a browser, see vendor/smithay-clipboard/PATCH.md.
+[patch."https://github.com/pop-os/smithay-clipboard"]
+smithay-clipboard = { path = "vendor/smithay-clipboard" }
 
 [profile.release]
 debug = 1

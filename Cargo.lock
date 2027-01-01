@@ -961,7 +961,7 @@ version = "0.1.0"
 
 [[package]]
 name = "cosmic-ext-paperchute"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "cosmic-ext-devices",
@@ -991,6 +991,9 @@ dependencies = [
  "cosmic-ext-new-id",
  "iced_accessibility",
  "libcosmic",
+ "ron",
+ "serde",
+ "tempfile",
  "zbus 6.7.0",
  "zruntime",
 ]
@@ -4553,7 +4556,7 @@ dependencies = [
 
 [[package]]
 name = "scan-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ab_glyph",
  "fast_image_resize",
@@ -4574,7 +4577,7 @@ dependencies = [
 
 [[package]]
 name = "scan-device"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cosmic-ext-devices",
  "cosmic-ext-log",
@@ -4592,14 +4595,14 @@ dependencies = [
 
 [[package]]
 name = "scan-paper"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "scan-try"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "image",
  "rayon",
@@ -4896,7 +4899,6 @@ dependencies = [
 [[package]]
 name = "smithay-clipboard"
 version = "0.8.0"
-source = "git+https://github.com/pop-os/smithay-clipboard?tag=sctk-0.20#859b02c88f45c554049a67c6ddeec1692ce0e20b"
 dependencies = [
  "libc",
  "raw-window-handle",

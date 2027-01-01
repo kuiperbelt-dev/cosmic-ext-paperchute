@@ -7,3 +7,6 @@ License: GPL-3.0-or-later.
 
 `cosmic-ext-devices/` is a second crate from the same place: what the app does the same way as Print Queue to find devices
 and to pick the region's paper. `tools/copy-to.sh --crate cosmic-ext-devices` copies it.
+
+`smithay-clipboard/` is the toolkit's clipboard and drag library with a small patch, so that a picture dragged from a
+browser can be taken. `smithay-clipboard/PATCH.md` says what is changed and when to drop it. License: MIT.

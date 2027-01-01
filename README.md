@@ -13,6 +13,8 @@ A document scanner for the COSMIC desktop. It scans from USB and network scanner
 - **Words:** select and copy them on a page, or search all pages.
 - **Save**, under the pages, as a searchable PDF, a PDF, pictures or text only. The file name is suggested from the date and title on the first page.
 
+Pictures can be dragged in from a web browser, and picture and PDF files from the file manager.
+
 ## Install
 
 Add my package source once, and you get updates with the rest of your system:
