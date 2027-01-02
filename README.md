@@ -1,38 +1,33 @@
-<img src="crates/scanner/res/dev.kuiperbelt.Paperchute.svg" alt="" width="96" align="right">
+<img src="https://raw.githubusercontent.com/kuiperbelt-dev/cosmic-ext-paperchute/main/crates/scanner/res/dev.kuiperbelt.Paperchute.svg" alt="" width="96" align="right">
 
 # Paperchute
 
 A document scanner for the COSMIC desktop. It scans from USB and network scanners, or opens pictures and PDF files, straightens and crops the pages, and saves them as a searchable PDF.
 
-[Manual](docs/MANUAL.md) · [kuiperbelt.dev/paperchute](https://kuiperbelt.dev/paperchute/) · [What's new](CHANGELOG.md)
+[Manual](https://github.com/kuiperbelt-dev/cosmic-ext-paperchute/blob/main/docs/MANUAL.md) · [kuiperbelt.dev/paperchute](https://kuiperbelt.dev/paperchute/) · [What's new](https://github.com/kuiperbelt-dev/cosmic-ext-paperchute/blob/main/CHANGELOG.md)
 
-![The window with a scanned document of several pages and the Save button](docs/images/pages.png)
+![The window with a scanned document of several pages and the Save button](https://raw.githubusercontent.com/kuiperbelt-dev/cosmic-ext-paperchute/main/docs/images/pages.png)
 
-- **Scan** from the glass, the feeder or both sides. With a scanner that takes one sheet at a time, put them in one after another and click **Done**.
-- **Pages:** straightened, cropped and turned the right way up; blank ones are left out. Drag them into order, turn, crop or delete them, with **Undo**. Swap front and back or reverse the order if sheets went in the wrong way around.
-- **Words:** select and copy them on a page, or search all pages.
-- **Save**, under the pages, as a searchable PDF, a PDF, pictures or text only. The file name is suggested from the date and title on the first page.
+It scans from the glass, the feeder or both sides. With a scanner that takes one sheet at a time, put them in one after another and click **Done**. Pages are straightened, cropped and turned the right way up, and blank ones are left out. You can reorder, turn, crop and delete them, with **Undo**, and swap front and back if sheets went in the wrong way around.
+
+You can select and copy the words on a page, or search all pages. **Save** makes a searchable PDF, a PDF, pictures or text only, and suggests a file name from the date and title on the first page.
 
 Pictures can be dragged in from a web browser, and picture and PDF files from the file manager.
 
 ## Install
 
-Add my package source once, and you get updates with the rest of your system:
+For Pop!_OS, Ubuntu 24.04 or newer, Debian 13, and Fedora 44 and 45, on 64-bit Intel and AMD processors.
+
+On Pop!_OS, Ubuntu and Debian, add my package source once, and you get updates with the rest of your system:
 
 ```sh
-curl -LO https://apt.kuiperbelt.dev/kuiperbelt-archive.deb
+wget https://apt.kuiperbelt.dev/kuiperbelt-archive.deb
 sudo apt install ./kuiperbelt-archive.deb
 sudo apt update
 sudo apt install cosmic-ext-paperchute
 ```
 
 After that all my apps are in COSMIC Store too.
-
-If you'd rather not add it, download the `.deb` from the [releases page](https://github.com/kuiperbelt-dev/cosmic-ext-paperchute/releases), open a terminal in the folder it's in, and run:
-
-```sh
-sudo apt install ./cosmic-ext-paperchute_*_amd64.deb
-```
 
 On Fedora:
 
@@ -42,7 +37,7 @@ sudo curl -Lo /etc/yum.repos.d/kuiperbelt.repo \
 sudo dnf install cosmic-ext-paperchute
 ```
 
-It's for Pop!_OS, Ubuntu 24.04 or newer, Debian 13, and Fedora 44 and 45, on 64-bit Intel and AMD processors.
+To install without the package source, download the `.deb` from the [releases page](https://github.com/kuiperbelt-dev/cosmic-ext-paperchute/releases), open a terminal in that folder and run `sudo apt install ./cosmic-ext-paperchute_*_amd64.deb`. The Fedora `.rpm` is on the same page.
 
 ## First steps
 
@@ -62,9 +57,9 @@ Turn your scanner on, start Paperchute and choose the scanner. Put the pages in 
 
 ## Scanners
 
-Scanners are reached through SANE: USB scanners with its drivers, network scanners (eSCL, WSD) with `sane-airscan`. The package brings both. Brother network feeder scanners work without Brother's driver ([how](docs/BROTHER.md)). Where the Avahi service (`avahi-daemon`) runs, Paperchute can tell a network printer with a scanner from a scanner, and find those Brother scanners.
+Scanners are reached through SANE: USB scanners with its drivers, network scanners (eSCL, WSD) with `sane-airscan`. The package brings both. Brother network feeder scanners work without Brother's driver ([how](https://github.com/kuiperbelt-dev/cosmic-ext-paperchute/blob/main/docs/BROTHER.md)). Where the Avahi service (`avahi-daemon`) runs, Paperchute can tell a network printer with a scanner from a scanner, and find those Brother scanners.
 
-Words are read with Tesseract, in English and in the language of your desktop where its language package is installed, such as `tesseract-ocr-deu`. Other installed languages can be turned on in **Scan settings**. Other text readers can be added ([how](docs/READERS.md)).
+Words are read with Tesseract, in English and in the language of your desktop where its language package is installed, such as `tesseract-ocr-deu`. Other installed languages can be turned on in **Scan settings**. Other text readers can be added ([how](https://github.com/kuiperbelt-dev/cosmic-ext-paperchute/blob/main/docs/READERS.md)).
 
 ## Known limits
 
@@ -94,9 +89,7 @@ just build-release
 sudo just install
 ```
 
-`tools/build-deb.sh` makes the `.deb`. Run it on Ubuntu 24.04 with Rust installed; it gets the rest with `apt`. A program installed with `just install` also needs `bubblewrap`, `libsane1`, `sane-airscan`, `poppler-utils`, `tesseract-ocr`, `tesseract-ocr-eng` and `tesseract-ocr-osd` to run.
-
-`just test` needs `tesseract`, poppler's tools, the DejaVu Sans font and Docker. It uses made-up pages and never a real scanner.
+A program installed with `just install` also needs `bubblewrap`, `libsane1`, `sane-airscan`, `poppler-utils`, `tesseract-ocr`, `tesseract-ocr-eng` and `tesseract-ocr-osd` to run.
 
 ## Feedback and contributing
 
@@ -106,7 +99,7 @@ If you like to tinker, it's all here. Take Paperchute apart, build your own vers
 
 ## License
 
-[GPL-3.0-only](LICENSE). [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md) lists everything built into it.
+[GPL-3.0-only](https://github.com/kuiperbelt-dev/cosmic-ext-paperchute/blob/main/LICENSE). [THIRD-PARTY-LICENSES.md](https://github.com/kuiperbelt-dev/cosmic-ext-paperchute/blob/main/THIRD-PARTY-LICENSES.md) lists everything built into it.
 
 COSMIC is a trademark of System76, Inc. Paperchute is an independent project and is not affiliated with or endorsed by System76.
 
