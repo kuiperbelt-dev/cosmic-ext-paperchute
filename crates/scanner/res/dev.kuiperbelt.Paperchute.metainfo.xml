@@ -23,6 +23,7 @@
       <li>Reorder, turn, crop and delete pages, with Undo</li>
       <li>Select, copy and search the words on the pages</li>
       <li>Save a searchable PDF, a PDF, pictures or text only</li>
+      <li>Drag pictures and files in, and drag pages out to other apps</li>
     </ul>
   </description>
 
@@ -57,6 +58,14 @@
   </provides>
 
   <releases>
+    <release version="0.3.0" date="2027-01-01">
+      <description>
+        <ul>
+          <li>The place that takes a drop is marked while you drag</li>
+          <li>Drag pages from the list into another app, such as your file manager or mail, to give it a copy</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0" date="2027-01-01">
       <description>
         <ul>

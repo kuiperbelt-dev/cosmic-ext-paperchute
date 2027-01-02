@@ -5,6 +5,7 @@ use cosmic::iced::{Alignment, ContentFit, Length};
 use cosmic::widget::image::Handle;
 use cosmic::widget::{self, button, column, row};
 use cosmic::{Element, theme};
+use cosmic_ext_parts::transfer;
 
 use super::app::{ARRIVING, App, Message};
 use super::motion;
@@ -283,7 +284,7 @@ pub fn list(app: &App, narrow: bool) -> Element<'_, Message> {
         let card = arriving(preview, number + 1, narrow, app.screen.watching, edge);
         pages = pages.push(ARRIVING, Element::new(OwnLayer(card)));
     }
-    if narrow {
+    let list: Element<'_, Message> = if narrow {
         // Room for the scrollbar under the numbers.
         widget::scrollable(row::with_capacity(1).push(pages).padding([0, 0, 10, 0]))
             .direction(scrollable::Direction::Horizontal(
@@ -300,5 +301,10 @@ pub fn list(app: &App, narrow: bool) -> Element<'_, Message> {
             .height(Length::Fill)
             .width(Length::Fill)
             .into()
-    }
+    };
+    // Inside the window a page is dragged to another place in the list; out of it, it is copied.
+    transfer::source(list, app.core.main_window_id(), || app.out_load())
+        .on_leave(Message::LeftWindow, Message::BackInWindow)
+        .on_start(Message::DragOut)
+        .into()
 }

@@ -12,7 +12,7 @@ It scans from the glass, the feeder or both sides. With a scanner that takes one
 
 You can select and copy the words on a page, or search all pages. **Save** makes a searchable PDF, a PDF, pictures or text only, and suggests a file name from the date and title on the first page.
 
-Pictures can be dragged in from a web browser, and picture and PDF files from the file manager.
+Pictures can be dragged in from a web browser, and picture and PDF files from the file manager. Pages can be dragged from the list into another app, to give it a copy.
 
 ## Install
 

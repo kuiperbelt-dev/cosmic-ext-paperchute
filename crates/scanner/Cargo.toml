@@ -13,7 +13,7 @@ cosmic-ext-new-id.workspace = true
 # The region's paper (vendor/README.md).
 cosmic-ext-devices = { path = "../../vendor/cosmic-ext-devices" }
 # Menus, drawer and empty page, the same in every one of the apps (vendor/README.md).
-cosmic-ext-parts = { path = "../../vendor/cosmic-ext-parts", features = ["a11y"] }
+cosmic-ext-parts = { path = "../../vendor/cosmic-ext-parts", features = ["a11y", "portal"] }
 # Already there through libcosmic.
 tokio = { version = "1", default-features = false, features = ["time"] }
 # Software renderer only: the GPU renderer starts later and uses more memory.

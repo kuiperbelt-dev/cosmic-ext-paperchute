@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (2027-01-01)
+
+- The place that takes a drop is marked while you drag.
+- Drag pages from the list into another app, such as your file manager or mail, to give it a copy.
+
 ## 0.2.0 (2027-01-01)
 
 - Drag a picture from a web browser onto the window to add it. Files also drop on an open side panel.

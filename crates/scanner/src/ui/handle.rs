@@ -570,6 +570,7 @@ impl App {
                 self.click(id);
                 self.clicked = true;
                 (self.held, self.canceled) = (true, false);
+                self.out.press(Some(id));
             }
             Message::CellRelease(id) => {
                 self.clicked = true;
@@ -620,7 +621,7 @@ impl App {
             }
             Message::Reordered(mut order) => {
                 order.retain(|&id| id != super::app::ARRIVING);
-                if !std::mem::take(&mut self.canceled) {
+                if !std::mem::take(&mut self.canceled) && !self.out.away {
                     self.doc
                         .drop_in(&order, &self.screen.selected, self.show_blank);
                 }
@@ -646,7 +647,20 @@ impl App {
             Message::Released => {
                 self.doc.settle();
                 self.corners.dragging = None;
+                if self.held && self.out.too_early() {
+                    self.say(fl!("drag-too-early"), Vec::new());
+                }
                 self.held = false;
+                self.out.end();
+            }
+            Message::LeftWindow => return self.drag_away(),
+            Message::BackInWindow => self.out.away = false,
+            Message::DragWritten(serial, files) => return self.drag_written(serial, files),
+            Message::DragReady(serial, files, key) => self.drag_ready(serial, &files, key),
+            // The window hears nothing more of this press.
+            Message::DragOut => {
+                (self.held, self.hovered) = (false, None);
+                self.out.press(None);
             }
             Message::Scrolled(offset, height) => self.scrolled = (offset, height),
             Message::Keep(id) => {

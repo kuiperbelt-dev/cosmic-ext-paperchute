@@ -8,6 +8,7 @@ use std::io::{self, Write};
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, SystemTime};
 
 use scan_core::ocr::Word;
 use scan_core::tint::Tint;
@@ -88,6 +89,23 @@ fn plain(name: &str) -> bool {
         && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '.')
 }
 
+/// How long the files of a drag out stay: a program may read them late.
+const DRAGGED_KEPT: Duration = Duration::from_secs(2 * 60 * 60);
+
+/// The files of drags out, a folder for each.
+fn dragged(dir: &Path) -> PathBuf {
+    dir.join("dragged")
+}
+
+fn forget_dragged(dir: &Path) {
+    let old = |at: SystemTime| at.elapsed().is_ok_and(|age| age > DRAGGED_KEPT);
+    for entry in fs::read_dir(dragged(dir)).into_iter().flatten().flatten() {
+        if entry.metadata().and_then(|m| m.modified()).is_ok_and(old) {
+            let _ = fs::remove_dir_all(entry.path());
+        }
+    }
+}
+
 /// Files for drops that brought only their contents.
 pub fn dropped(dir: &Path) -> PathBuf {
     dir.join("dropped")
@@ -115,7 +133,18 @@ impl Store {
         // A page taken from one of these has its own copy among the scans.
         let _ = fs::remove_dir_all(dropped(&dir));
         folders.create(dropped(&dir))?;
+        forget_dragged(&dir);
         Ok(Store { dir, limits })
+    }
+
+    /// A new folder for the files of a drag out, and old ones are removed.
+    pub fn drag_folder(&self, serial: u64) -> io::Result<PathBuf> {
+        forget_dragged(&self.dir);
+        let folder = dragged(&self.dir).join(format!("{}-{serial}", std::process::id()));
+        let mut folders = DirBuilder::new();
+        folders.recursive(true).mode(0o700);
+        folders.create(&folder)?;
+        Ok(folder)
     }
 
     pub fn path(&self, name: &str) -> PathBuf {

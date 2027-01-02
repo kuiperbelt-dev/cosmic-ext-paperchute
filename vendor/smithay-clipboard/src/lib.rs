@@ -38,6 +38,9 @@ pub const TIME_LIMIT: Duration = Duration::from_secs(1);
 /// How long a read by [`load_elsewhere`] waits for the next byte.
 pub const IDLE_LIMIT: Duration = Duration::from_secs(10);
 
+/// The most one load or drop may hand over.
+pub(crate) const MAX_BYTES: usize = 100 << 20;
+
 /// The answer to a load, and how many bytes of it have come.
 type Reply = (Receiver<Result<(Vec<u8>, MimeType)>>, Arc<AtomicUsize>);
 type Ask = Box<dyn Fn(Cow<'static, [MimeType]>, Target) -> Reply + Send>;
@@ -53,6 +56,20 @@ pub fn load_elsewhere<D: AllowedMimeTypes>() -> Option<Result<D>> {
     drop(ask);
     let (reply, received) = reply;
     Some(answer(wait::while_it_comes(&reply, &received, IDLE_LIMIT)))
+}
+
+/// [`load_elsewhere`] for types that are known only as the program runs: the first of `allowed` that is offered.
+pub fn load_mime_elsewhere(allowed: Vec<MimeType>) -> Option<Result<(Vec<u8>, MimeType)>> {
+    let ask = ASK.lock().unwrap_or_else(|e| e.into_inner());
+    let (reply, received) = ask.as_ref()?(allowed.into(), Target::Clipboard);
+    drop(ask);
+    Some(match wait::while_it_comes(&reply, &received, IDLE_LIMIT) {
+        Ok(loaded) => loaded,
+        Err(mpsc::RecvTimeoutError::Timeout) => Err(std::io::ErrorKind::TimedOut.into()),
+        Err(mpsc::RecvTimeoutError::Disconnected) => {
+            Err(std::io::Error::new(std::io::ErrorKind::Other, "clipboard is dead."))
+        },
+    })
 }
 
 fn receive<D: TryFrom<(Vec<u8>, MimeType)>>((reply, _): Reply) -> Result<D> {

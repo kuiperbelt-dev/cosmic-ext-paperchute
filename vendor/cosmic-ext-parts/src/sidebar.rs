@@ -318,11 +318,11 @@ pub fn panel_under<'a, M: 'static>(
     let head = head.map(|h| container(h).padding([sp.space_xxs, sp.space_xxs, 0, sp.space_xxs]));
     let body = column::with_capacity(3)
         .push_maybe(head)
-        .push(
+        .push(crate::transfer::clip(
             widget::scrollable(rows)
                 .class(theme::iced::Scrollable::Minimal)
                 .height(Length::Fill),
-        )
+        ))
         .push_maybe(foot.map(|f| container(f).padding(sp.space_xxs)));
     container(body)
         .width(width)

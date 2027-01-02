@@ -8,7 +8,6 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use cosmic::app::{Core, Task};
-use cosmic::iced::clipboard::dnd::DndAction;
 use cosmic::iced::core::keyboard::{Key, Modifiers};
 use cosmic::iced::event::{self, Event};
 use cosmic::iced::futures::StreamExt;
@@ -20,13 +19,14 @@ use cosmic::widget::menu::{self, KeyBind};
 use cosmic::widget::segmented_button::{self, SingleSelectModel};
 use cosmic::{Application, ApplicationExt, Element, widget};
 use cosmic_ext_parts::drawer as parts_drawer;
-use cosmic_ext_parts::dropped::{self, Dropped};
 use cosmic_ext_parts::feedback::feedback_link;
 use cosmic_ext_parts::menus::Menus;
+use cosmic_ext_parts::transfer::{self, Given, Wants};
 use scan_core::geom::Quad;
 use scan_core::look::Mode;
 
 use super::corners::{self, Corner};
+use super::drag_out::{self, Out};
 use super::find::{self, Find, Match};
 use super::motion::{Glide, Motion};
 use super::readers::{self, Readers};
@@ -37,7 +37,7 @@ use super::words::Marked;
 use super::{drawer, view};
 use crate::doc::{Document, Hold, Page, PageId, Written};
 use crate::engine::{self, Engine, Reach, Size, Wanted};
-use crate::engine::{PageText, SavePage};
+use crate::engine::{PageText, SaveFailure, SavePage};
 use crate::fl;
 use crate::keys::{self, Command};
 use crate::naming;
@@ -139,10 +139,19 @@ pub enum Message {
     Modifiers(Modifiers),
     Chosen(Vec<PathBuf>),
     /// What was let go over the window; `None` when nothing of it can be used.
-    Dropped(Option<Dropped>),
+    Dropped(Given),
     CellPress(PageId),
     /// The button went up on a page without having dragged it.
     CellRelease(PageId),
+    /// A press on the list of pages has taken the pointer out of the window, or back into it.
+    LeftWindow,
+    BackInWindow,
+    /// The files of the pages dragged out are written, and of which press.
+    DragWritten(u64, Result<Option<Vec<Vec<PathBuf>>>, SaveFailure>),
+    /// The same with the portal's key for them.
+    DragReady(u64, Vec<Vec<PathBuf>>, Option<String>),
+    /// The pages are on the pointer.
+    DragOut,
     /// The right button went down on a page.
     CellMenu(PageId),
     /// The check mark on a page was pressed.
@@ -282,6 +291,8 @@ pub struct App {
     pub(super) zoom: Option<u32>,
     /// The button is down on a page.
     pub(super) held: bool,
+    /// The press that may take pages out of the window.
+    pub(super) out: Out,
     /// The name field has given up the keyboard and no key or press has been heard since: an
     /// Escape that comes now was the field's, which does not mark it as taken.
     pub(super) name_left: bool,
@@ -484,6 +495,7 @@ impl Application for App {
             show_blank: false,
             zoom: None,
             held: false,
+            out: Out::default(),
             canceled: false,
             name_left: false,
             modifiers: Modifiers::empty(),
@@ -755,15 +767,9 @@ impl Application for App {
             parts_drawer::Place::Beside(DRAWER)
         };
         let window = parts_drawer::with(view::content(self), self.pane(), place);
-        // Text is taken only to say that it cannot be added.
-        let mut formats = dropped::formats();
-        formats.push(dropped::TEXT.into());
-        // Around the drawer too. Files are only ever copied: a file manager told "move" removes
-        // the originals.
-        let window = widget::dnd_destination(window, formats)
-            .action(DndAction::Copy)
-            .preferred_action(DndAction::Copy)
-            .on_finish(|mime, data, _, _, _| Message::Dropped(dropped::read(&mime, data)));
+        // Around the drawer too.
+        let takes = Wants::new().files().pictures().not(drag_out::FORMAT);
+        let window = transfer::area(window, takes, Message::Dropped);
         // A layer the size of the window: one of no size would be left out of the stack.
         let ears = canvas(super::ears::Ears)
             .width(Length::Fill)
@@ -812,11 +818,11 @@ impl App {
 
     /// A picture or PDF that came without a file is written down first, then opened like a
     /// chosen one.
-    pub(super) fn take_drop(&mut self, dropped: Option<Dropped>) {
+    pub(super) fn take_drop(&mut self, dropped: Given) {
         match dropped {
-            Some(Dropped::Files(files)) => self.open(files),
-            Some(Dropped::File { stem, ext, bytes }) => {
-                match dropped::save(&self.dropped, stem.as_deref(), ext, &bytes) {
+            Given::Files(files) => self.open(files),
+            Given::File { stem, ext, bytes } => {
+                match transfer::save(&self.dropped, stem.as_deref(), ext, &bytes) {
                     Ok(file) => self.open(vec![file]),
                     Err(e) => {
                         error!(
@@ -828,7 +834,7 @@ impl App {
                     }
                 }
             }
-            Some(Dropped::Text(_)) | None => self.say(fl!("trouble-drop"), Vec::new()),
+            _ => self.say(fl!("trouble-drop"), Vec::new()),
         }
     }
 

@@ -2,6 +2,7 @@
 
 pub mod app;
 mod corners;
+pub mod drag_out;
 mod drawer;
 mod ears;
 mod events;

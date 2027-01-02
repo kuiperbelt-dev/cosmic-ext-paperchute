@@ -9,4 +9,5 @@ License: GPL-3.0-or-later.
 and to pick the region's paper. `tools/copy-to.sh --crate cosmic-ext-devices` copies it.
 
 `smithay-clipboard/` is the toolkit's clipboard and drag library with a small patch, so that a picture dragged from a
-browser can be taken. `smithay-clipboard/PATCH.md` says what is changed and when to drop it. License: MIT.
+browser can be taken. It is kept with the parts: `tools/copy-to.sh --crate smithay-clipboard` copies it.
+`smithay-clipboard/PATCH.md` says what is changed and when to drop it. License: MIT.

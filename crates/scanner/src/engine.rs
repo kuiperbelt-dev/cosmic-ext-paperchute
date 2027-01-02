@@ -19,6 +19,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Instant;
 
+use cosmic::iced::futures::channel::oneshot;
 use image::{DynamicImage, RgbImage};
 use scan_core::edit::{Page as Scan, PageEdit, Shape};
 use scan_core::export;
@@ -738,6 +739,7 @@ fn save(
     shared: &Shared,
     job: &SaveJob,
     cancel: &AtomicBool,
+    progress: &dyn Fn(usize),
 ) -> Result<Option<Written>, SaveFailure> {
     let total = job.pages.len();
     if total == 0 {
@@ -763,7 +765,7 @@ fn save(
     let tesseract = shared.tesseract();
     let reader = WithFallback::new(job.reader.as_ref(), &tesseract).until(cancel);
     for (n, page) in job.pages.iter().enumerate() {
-        (shared.send)(Event::Saving { done: n, total });
+        progress(n);
         if cancel.load(Ordering::Relaxed) {
             return Ok(None);
         }
@@ -833,7 +835,7 @@ fn save(
             .write(targets[0].clone(), &bytes)
             .map_err(|e| save_failure(&e))?;
     }
-    (shared.send)(Event::Saving { done: total, total });
+    progress(total);
     staged.commit(job.replace).map_err(|e| save_failure(&e))?;
     Ok(Some(Written {
         files: targets,
@@ -1202,7 +1204,9 @@ impl Engine {
         thread::spawn(move || {
             lower(CLEANER_NICE);
             let started = Instant::now();
-            let event = match save(&shared, &job, &cancel) {
+            let total = job.pages.len();
+            let progress = |done| (shared.send)(Event::Saving { done, total });
+            let event = match save(&shared, &job, &cancel, &progress) {
                 Ok(Some(written)) => Event::Saved(Ok(written)),
                 Ok(None) => Event::Canceled,
                 Err(e) => Event::Saved(Err(e)),
@@ -1211,6 +1215,38 @@ impl Engine {
             (shared.send)(event);
             shared.text.saving(false);
         });
+    }
+
+    /// Writes each job into a new private folder, for a drag out of the window: the files of
+    /// each, or `None` when it was canceled.
+    pub fn drag_out(
+        &self,
+        jobs: Vec<SaveJob>,
+        serial: u64,
+        cancel: Arc<AtomicBool>,
+    ) -> oneshot::Receiver<Result<Option<Vec<Vec<PathBuf>>>, SaveFailure>> {
+        let (done, written) = oneshot::channel();
+        let shared = self.shared.clone();
+        thread::spawn(move || {
+            let folder = shared.store.drag_folder(serial);
+            let files = folder.map_err(|e| save_failure(&e)).and_then(|folder| {
+                jobs.into_iter()
+                    .map(|mut job| {
+                        job.folder.clone_from(&folder);
+                        let written = save(&shared, &job, &cancel, &|_| {})?;
+                        Ok(written.map(|w| w.files))
+                    })
+                    .collect()
+            });
+            if let Err(why) = &files {
+                error!(
+                    "drag-not-written",
+                    "Pages to drag were not written: {why:?}"
+                );
+            }
+            let _ = done.send(files);
+        });
+        written
     }
 
     pub fn cancel_save(&self) {

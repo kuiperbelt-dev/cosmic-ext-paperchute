@@ -42,7 +42,7 @@ A document scanner: pages from a scanner, pictures or PDF files become a searcha
 
 ## Dragging things in
 
-Drop it anywhere on the window to add it as pages.
+Drop it anywhere on the window to add it as pages. The place that takes the drop is marked while you drag.
 
 | From | What you get |
 |---|---|
@@ -55,12 +55,26 @@ Drop it anywhere on the window to add it as pages.
 - Paperchute takes a copy and fetches nothing: a link is not added.
 - The file name field takes text only. Let go of a picture elsewhere.
 
+## Dragging pages out
+
+Drag a page from the list out of the window and drop it on another app to give it a copy. Drag one of several picked pages to take them all.
+
+- Hold until the page appears on the pointer, then let go. Many pages take a moment.
+- When you save as PDF, you get one PDF with those pages. A single page also comes as a picture.
+- Otherwise you get a picture of each page, JPEG or PNG as set for saving. With **Text only**, JPEG.
+- The files carry the document's name, and the page number when there are several pages.
+
 ## Pages
 
 ![A page's choices](images/page.png)
 
 - Pages are straightened, cropped and turned the right way up. Blank ones are left out; **View > Show blank pages** shows them.
 - Looks: **Original**, **Clean**, **Grayscale**, **Black and white**, for one page or all.
+- **Look** above the page also has the automatic steps, **Use original** and **Leave out**. Black and white has a
+  **Strength** slider.
+- Ctrl+click or Shift+click picks several pages, Ctrl+A all of them. Turn, delete, drag and **Look** then act on
+  all picked.
+- Ctrl+plus and Ctrl+minus zoom the page, Ctrl+0 fits it to the window.
 - Drag pages in the list to change their order.
 - **Swap sides**, above the pages, exchanges front and back of sheets read on both sides.
 - **Edit > Reverse page order** is for a stack that went in turned over.

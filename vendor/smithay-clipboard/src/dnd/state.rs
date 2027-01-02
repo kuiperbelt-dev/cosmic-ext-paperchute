@@ -1,11 +1,15 @@
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::io::{Error, ErrorKind, Read, Write};
 use std::mem;
 use std::os::unix::io::AsRawFd;
+use std::rc::Rc;
+use std::time::Instant;
 
 use sctk::data_device_manager::data_offer::DragOffer;
 use sctk::data_device_manager::data_source::DragSource;
 use sctk::data_device_manager::WritePipe;
+use sctk::reexports::calloop::timer::{TimeoutAction, Timer};
 use sctk::reexports::calloop::PostAction;
 use sctk::reexports::client::protocol::wl_data_device::WlDataDevice;
 use sctk::reexports::client::protocol::wl_data_device_manager::DndAction;
@@ -14,10 +18,46 @@ use sctk::reexports::client::protocol::wl_surface::WlSurface;
 use sctk::reexports::client::Proxy;
 use wayland_backend::client::ObjectId;
 
-use crate::mime::{AsMimeTypes, MimeType};
+use crate::mime::{refused, AsMimeTypes, MimeType};
 use crate::state::{set_non_blocking, State};
+use crate::IDLE_LIMIT;
 
 use super::{DndDestinationRectangle, DndEvent, DndRequest, DndSurface, Icon, OfferEvent};
+
+/// The most one read of a dragged thing takes in.
+use crate::MAX_BYTES;
+const URI_LIST: &str = "text/uri-list";
+
+/// One read of a dragged thing, and what is to be done with it.
+struct Wanted {
+    offer: DragOffer,
+    id: Option<u128>,
+    peek: bool,
+    mime_type: MimeType,
+    /// The types to go on with when a list of addresses names no file.
+    later: Vec<MimeType>,
+}
+
+impl Wanted {
+    /// Ends the offer and hands over what was read. A failed read is handed over as nothing, so that the target hears
+    /// of every drop.
+    fn answer<T>(self, state: &mut State<T>, read: std::io::Result<Vec<u8>>) {
+        let mime_type = self.mime_type;
+        if self.peek {
+            _ = state.reply_tx.send(read.map(|data| (data, mime_type)));
+            return;
+        }
+        self.offer.finish();
+        if let Some(tx) = state.dnd_state.sender.as_ref() {
+            let data = read.unwrap_or_default();
+            _ = tx.send(DndEvent::Offer(self.id, OfferEvent::Data { data, mime_type }));
+        }
+    }
+}
+
+fn names_a_file(uri_list: &[u8]) -> bool {
+    uri_list.split(|b| *b == b'\n').any(|line| line.trim_ascii_start().starts_with(b"file:"))
+}
 
 pub(crate) struct DndState<T> {
     pub(crate) sender: Option<Box<dyn crate::dnd::Sender<T>>>,
@@ -93,7 +133,12 @@ where
                         })
                     });
 
+                    let not_for_it = dnd_state.as_ref().is_some_and(|dnd_state| {
+                        dnd_state.with_mime_types(|offered| refused(offered, &r.mime_types))
+                    });
+
                     (r.rectangle.contains(x, y)
+                        && !not_for_it
                         && (r.mime_types.is_empty() || mime.is_some())
                         && (r.actions.is_all()
                             || dnd_state
@@ -414,8 +459,8 @@ where
     }
 
     /// Load data for the given target.
-    pub fn load_dnd(&mut self, mut mime_type: MimeType, peek: bool) -> std::io::Result<()> {
-        let cur_id = self.cur_id();
+    pub fn load_dnd(&mut self, mime_type: MimeType, peek: bool) -> std::io::Result<()> {
+        let id = self.cur_id();
         let latest = self
             .latest_seat
             .as_ref()
@@ -431,49 +476,100 @@ where
             .and_then(|d| d.data().drag_offer())
             .ok_or_else(|| Error::new(ErrorKind::Other, "offer does not exist."))?;
 
-        let read_pipe = { offer.receive(mime_type.to_string())? };
+        let later = if peek { Vec::new() } else { self.types_after(&offer, &mime_type) };
+        self.read_dnd(Wanted { offer, id, peek, mime_type, later })
+    }
+
+    /// The types of the target under the pointer that are offered too and come after `mime_type`.
+    fn types_after(&self, offer: &DragOffer, mime_type: &MimeType) -> Vec<MimeType> {
+        let Some((_, Some(target))) = self.dnd_state.active_surface.as_ref() else {
+            return Vec::new();
+        };
+        let mut offered = offer.with_mime_types(|offered| {
+            target
+                .mime_types
+                .iter()
+                .filter_map(|m| MimeType::find_allowed(offered, std::slice::from_ref(m)))
+                .collect::<Vec<_>>()
+        });
+        let after = offered.iter().position(|m| m == mime_type).map_or(offered.len(), |i| i + 1);
+        offered.split_off(after)
+    }
+
+    fn read_dnd(&mut self, wanted: Wanted) -> std::io::Result<()> {
+        let read_pipe = wanted.offer.receive(wanted.mime_type.to_string())?;
 
         // Mark FD as non-blocking so we won't block ourselves.
         unsafe {
             set_non_blocking(read_pipe.as_raw_fd())?;
         }
 
+        let last_byte = Rc::new(Cell::new(Instant::now()));
+        let seen = last_byte.clone();
+        // The reading and the clock each end the other, and whichever ends it answers.
+        let (offer, id, peek) = (wanted.offer.clone(), wanted.id, wanted.peek);
+        let mime_type = wanted.mime_type.clone();
+        let reading = Rc::new(Cell::new(None));
+        let to_stop = reading.clone();
+        let mut given_up = Some(Wanted { offer, id, peek, mime_type, later: Vec::new() });
+        let clock = self
+            .loop_handle
+            .insert_source(Timer::from_duration(IDLE_LIMIT), move |_, _, state| {
+                let quiet = seen.get().elapsed();
+                if quiet < IDLE_LIMIT {
+                    return TimeoutAction::ToDuration(IDLE_LIMIT - quiet);
+                }
+                if let Some(token) = to_stop.take() {
+                    state.loop_handle.remove(token);
+                }
+                if let Some(wanted) = given_up.take() {
+                    wanted.answer(state, Err(ErrorKind::TimedOut.into()));
+                }
+                TimeoutAction::Drop
+            })
+            .map_err(|_| Error::new(ErrorKind::Other, "no clock for the read"))?;
+
         let mut reader_buffer = [0; 4096];
         let mut content = Vec::new();
-        let _ = self.loop_handle.insert_source(read_pipe, move |_, file, state| {
+        let mut pending = Some(wanted);
+        let token = self.loop_handle.insert_source(read_pipe, move |_, file, state| {
             let file = unsafe { file.get_mut() };
 
-            loop {
+            let read = loop {
                 match file.read(&mut reader_buffer) {
-                    Ok(0) => {
-                        // only finish if not peeking
-                        if !peek {
-                            offer.finish();
-                        }
-
-                        if peek {
-                            _ = state
-                                .reply_tx
-                                .send(Ok((mem::take(&mut content), mem::take(&mut mime_type))));
-                        } else if let Some(tx) = state.dnd_state.sender.as_ref() {
-                            let _ = tx.send(DndEvent::Offer(cur_id, OfferEvent::Data {
-                                data: mem::take(&mut content),
-                                mime_type: mem::take(&mut mime_type),
-                            }));
-                        }
-                        break PostAction::Remove;
+                    Ok(0) => break Ok(mem::take(&mut content)),
+                    Ok(n) if content.len() + n > MAX_BYTES => {
+                        break Err(Error::new(ErrorKind::Other, "too large"));
                     },
-                    Ok(n) => content.extend_from_slice(&reader_buffer[..n]),
-                    Err(err) if err.kind() == ErrorKind::WouldBlock => break PostAction::Continue,
-                    Err(err) => {
-                        if peek {
-                            let _ = state.reply_tx.send(Err(err));
-                        }
-                        break PostAction::Remove;
+                    Ok(n) => {
+                        last_byte.set(Instant::now());
+                        content.extend_from_slice(&reader_buffer[..n]);
                     },
+                    Err(err) if err.kind() == ErrorKind::WouldBlock => return PostAction::Continue,
+                    Err(err) => break Err(err),
                 };
+            };
+            state.loop_handle.remove(clock);
+            let Some(mut wanted) = pending.take() else {
+                return PostAction::Remove;
+            };
+            let no_file = wanted.mime_type.as_ref() == URI_LIST
+                && read.as_ref().is_ok_and(|list| !names_a_file(list));
+            if no_file && !wanted.later.is_empty() {
+                wanted.mime_type = wanted.later.remove(0);
+                _ = state.read_dnd(wanted);
+            } else {
+                wanted.answer(state, read);
             }
+            PostAction::Remove
         });
+        match token {
+            Ok(token) => reading.set(Some(token)),
+            Err(_) => {
+                self.loop_handle.remove(clock);
+                return Err(Error::new(ErrorKind::Other, "the pipe cannot be read"));
+            },
+        }
 
         Ok(())
     }
@@ -482,7 +578,10 @@ where
         let Some(content) = self.dnd_state.source_content.as_ref() else {
             return;
         };
-        let Some(mime_type) = MimeType::find_allowed(&[mime], &content.available()) else {
+        // A toolkit may ask in another case than was offered: GTK turns names into lower case.
+        let Some(mime_type) =
+            content.available().iter().find(|m| m.as_ref().eq_ignore_ascii_case(&mime)).cloned()
+        else {
             return;
         };
 

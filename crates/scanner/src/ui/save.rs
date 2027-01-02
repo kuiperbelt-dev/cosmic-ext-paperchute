@@ -676,17 +676,21 @@ pub fn main_action(failure: &SaveFailure) -> Message {
     }
 }
 
-/// The dialog of a save that failed. One under way has none: the window stays in use.
-pub fn dialog<'a>(failure: SaveFailure) -> Element<'a, Message> {
-    let dialog = widget::dialog().max_width(520.0);
-    let close = |words: String| button::standard(words).on_press(Message::SaveClose);
-    let body = match failure {
+pub fn failure_words(failure: &SaveFailure) -> String {
+    match failure {
         SaveFailure::NoTextReader => fl!("failed-no-text"),
         SaveFailure::NoSpace => fl!("failed-space"),
         SaveFailure::NotAllowed => fl!("failed-allowed"),
         SaveFailure::Page => fl!("failed-page"),
         SaveFailure::Exists | SaveFailure::Other => fl!("failed-other"),
-    };
+    }
+}
+
+/// The dialog of a save that failed. One under way has none: the window stays in use.
+pub fn dialog<'a>(failure: SaveFailure) -> Element<'a, Message> {
+    let dialog = widget::dialog().max_width(520.0);
+    let close = |words: String| button::standard(words).on_press(Message::SaveClose);
+    let body = failure_words(&failure);
     let dialog = dialog.title(fl!("failed-title")).body(body);
     if failure == SaveFailure::NoTextReader {
         dialog

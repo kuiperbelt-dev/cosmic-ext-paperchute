@@ -1,3 +1,11 @@
+cosmic-ext-paperchute (0.3.0) unstable; urgency=medium
+
+  * The place that takes a drop is marked while you drag.
+  * Drag pages from the list into another app, such as your file manager
+    or mail, to give it a copy.
+
+ -- Preston Brown <7024735+prestonbrown@users.noreply.github.com>  Fri, 01 Jan 2027 20:58:12 -0500
+
 cosmic-ext-paperchute (0.2.0) unstable; urgency=medium
 
   * Drag a picture from a web browser onto the window to add it. Files

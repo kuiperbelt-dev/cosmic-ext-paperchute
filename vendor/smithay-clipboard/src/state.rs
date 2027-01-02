@@ -251,6 +251,11 @@ impl<T: 'static + Clone> State<T> {
                             .send(Ok((mem::take(&mut content), mem::take(&mut mime_type))));
                         break PostAction::Remove;
                     },
+                    Ok(n) if content.len() + n > crate::MAX_BYTES => {
+                        let _ = reply
+                            .send(Err(Error::new(ErrorKind::Other, "the selection is too large")));
+                        break PostAction::Remove;
+                    },
                     Ok(n) => {
                         content.extend_from_slice(&reader_buffer[..n]);
                         received.store(content.len(), Ordering::Relaxed);
@@ -268,10 +273,14 @@ impl<T: 'static + Clone> State<T> {
     }
 
     fn send_request(&mut self, ty: Target, write_pipe: WritePipe, mime: String) {
-        let Some(mime_type) = MimeType::find_allowed(&[mime], match ty {
+        let offered = match ty {
             Target::Clipboard => &self.data_selection_mime_types,
             Target::Primary => &self.primary_selection_mime_types,
-        }) else {
+        };
+        // A toolkit may ask in another case than was offered: GTK turns names into lower case.
+        let Some(mime_type) =
+            offered.iter().find(|m| m.as_ref().eq_ignore_ascii_case(&mime)).cloned()
+        else {
             return;
         };
 

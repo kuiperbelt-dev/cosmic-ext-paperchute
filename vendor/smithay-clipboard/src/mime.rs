@@ -110,6 +110,7 @@ impl MimeType {
                     .find(|offered| {
                         let essence = offered.split(';').next().unwrap_or_default().trim();
                         essence.eq_ignore_ascii_case(wanted)
+                            && !also_offered_as_itself(offered, offered_mime_types)
                     })
                     .map(|offered| MimeType::Other(Cow::Owned(offered.clone())));
             }
@@ -119,6 +120,27 @@ impl MimeType {
                 .then(|| allowed.clone())
         })
     }
+}
+
+/// Whether `named`, a file handed over with its name, is a person or an event that is also offered under the type of
+/// its own. A target that does not ask for that type has no use for the file either, and gets the next thing it asks
+/// for, such as the text.
+fn also_offered_as_itself(named: &str, offered: &[String]) -> bool {
+    let name = named.trim_end_matches('"').to_ascii_lowercase();
+    [(".vcf", "text/vcard"), (".ics", "text/calendar")].iter().any(|(ending, own)| {
+        name.ends_with(ending) && offered.iter().any(|o| o.eq_ignore_ascii_case(own))
+    })
+}
+
+/// Whether `listed`, a drop target's types, names with a leading `!` a type that is offered: the target is then not for
+/// this drag.
+pub(crate) fn refused(offered: &[String], listed: &[MimeType]) -> bool {
+    listed.iter().any(|listed| {
+        listed
+            .as_ref()
+            .strip_prefix('!')
+            .is_some_and(|not| offered.iter().any(|o| o.eq_ignore_ascii_case(not)))
+    })
 }
 
 impl std::fmt::Display for MimeType {
